@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queen Ventures Grant Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 500;
+            color: #495057;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            background: #e9ecef;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 12px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 15px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-bar input:focus,
+        .filter-bar select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .grants-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .grants-table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .grants-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        .grants-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .priority-very-high {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .priority-high {
+            background: #ffa94d;
+            color: white;
+        }
+
+        .priority-medium {
+            background: #74c0fc;
+            color: white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-not-started {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .status-in-progress {
+            background: #74c0fc;
+            color: white;
+        }
+
+        .status-submitted {
+            background: #51cf66;
+            color: white;
+        }
+
+        .status-awarded {
+            background: #ffd43b;
+            color: #495057;
+        }
+
+        .status-rejected {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #adb5bd;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #495057;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .content-library {
+            display: grid;
+            gap: 20px;
+        }
+
+        .content-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .content-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .content-card .char-count {
+            font-size: 0.85em;
+            color: #868e96;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .grants-table {
+                font-size: 14px;
+            }
+
+            .grants-table th,
+            .grants-table td {
+                padding: 10px;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .filter-bar input,
+            .filter-bar select {
+                width: 100%;
+            }
+        }
+
+        .link-btn {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Grant Management System</h1>
+            <p>Queen Ventures Mission Forward Initiative</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="nav-tab" onclick="switchTab('grants')">All Grants (52)</button>
+            <button class="nav-tab" onclick="switchTab('content')">Content Library</button>
+            <button class="nav-tab" onclick="switchTab('organization')">Organization Info</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="stat-total">52</h3>
+                    <p>Total Funding Sources</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="stat-not-started">52</h3>
+                    <p>Not Started</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="stat-in-progress">0</h3>
+                    <p>In Progress</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="stat-submitted">0</h3>
+                    <p>Submitted</p>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 20px;">Top Priority Grants</h2>
+            <div id="priority-grants"></div>
+        </div>
+
+        <!-- All Grants Tab -->
+        <div id="grants" class="tab-content">
+            <div class="export-buttons">
+                <button class="btn btn-primary" onclick="exportToCSV()">📥 Export to CSV</button>
+                <button class="btn btn-secondary" onclick="printTable()">🖨️ Print</button>
+            </div>
+
+            <div class="filter-bar">
+                <input type="text" id="search-input" placeholder="🔍 Search grants..." onkeyup="filterGrants()">
+                <select id="category-filter" onchange="filterGrants()">
+                    <option value="">All Categories</option>
+                    <option value="Federal">Federal</option>
+                    <option value="Hawaii State">Hawaii State</option>
+                    <option value="Georgia State">Georgia State</option>
+                    <option value="Local/County">Local/County</option>
+                    <option value="Real Estate">Real Estate Financing</option>
+                    <option value="Foundation">Foundation</option>
+                    <option value="Corporate">Corporate/Tech</option>
+                </select>
+                <select id="status-filter" onchange="filterGrants()">
+                    <option value="">All Statuses</option>
+                    <option value="Not Started">Not Started</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Submitted">Submitted</option>
+                    <option value="Awarded">Awarded</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+                <select id="priority-filter" onchange="filterGrants()">
+                    <option value="">All Priorities</option>
+                    <option value="VERY HIGH">⭐⭐⭐⭐⭐ Very High</option>
+                    <option value="HIGH">⭐⭐⭐⭐ High</option>
+                    <option value="MEDIUM">⭐⭐⭐ Medium</option>
+                </select>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="grants-table" id="grants-table">
+                    <thead>
+                        <tr>
+                            <th>Grant Name</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Deadline</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="grants-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Content Library Tab -->
+        <div id="content" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Reusable Content Library</h2>
+            <p style="margin-bottom: 25px; color: #6c757d;">Store your organization's standard content here to quickly copy and paste into grant applications.</p>
+            
+            <div class="content-library">
+                <div class="content-card">
+                    <h3>Mission Statement</h3>
+                    <textarea id="content-mission" oninput="saveContent('mission')" placeholder="Enter your organization's mission statement..."></textarea>
+                    <div class="char-count" id="count-mission">0 characters</div>
+                </div>
+
+                <div class="content-card">
+                    <h3>Program Description</h3>
+                    <textarea id="content-program" oninput="saveContent('program')" placeholder="Describe the Mission Forward Initiative..."></textarea>
+                    <div class="char-count" id="count-program">0 characters</div>
+                </div>
+
+                <div class="content-card">
+                    <h3>Target Population</h3>
+                    <textarea id="content-population" oninput="saveContent('population')" placeholder="Describe foster youth and veterans served..."></textarea>
+                    <div class="char-count" id="count-population">0 characters</div>
+                </div>
+
+                <div class="content-card">
+                    <h3>Expected Outcomes</h3>
+                    <textarea id="content-outcomes" oninput="saveContent('outcomes')" placeholder="List measurable outcomes and impact..."></textarea>
+                    <div class="char-count" id="count-outcomes">0 characters</div>
+                </div>
+
+                <div class="content-card">
+                    <h3>Budget Narrative</h3>
+                    <textarea id="content-budget" oninput="saveContent('budget')" placeholder="Standard budget explanation..."></textarea>
+                    <div class="char-count" id="count-budget">0 characters</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Organization Info Tab -->
+        <div id="organization" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Organization Information</h2>
+            <p style="margin-bottom: 25px; color: #6c757d;">Store your organization's key information for quick reference when filling out applications.</p>
+            
+            <div class="form-group">
+                <label>Legal Organization Name</label>
+                <input type="text" id="org-name" oninput="saveOrgInfo()" placeholder="Queen Ventures">
+            </div>
+
+            <div class="form-group">
+                <label>EIN / Tax ID</label>
+                <input type="text" id="org-ein" oninput="saveOrgInfo()" placeholder="XX-XXXXXXX">
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                <input type="text" id="org-address" oninput="saveOrgInfo()" placeholder="Street Address">
+            </div>
+
+            <div class="form-group">
+                <label>City, State, ZIP</label>
+                <input type="text" id="org-city" oninput="saveOrgInfo()" placeholder="City, State ZIP">
+            </div>
+
+            <div class="form-group">
+                <label>Executive Director / CEO</label>
+                <input type="text" id="org-director" oninput="saveOrgInfo()" placeholder="Name">
+            </div>
+
+            <div class="form-group">
+                <label>Contact Email</label>
+                <input type="email" id="org-email" oninput="saveOrgInfo()" placeholder="contact@queenventures.org">
+            </div>
+
+            <div class="form-group">
+                <label>Contact Phone</label>
+                <input type="tel" id="org-phone" oninput="saveOrgInfo()" placeholder="(XXX) XXX-XXXX">
+            </div>
+
+            <div class="form-group">
+                <label>Website</label>
+                <input type="url" id="org-website" oninput="saveOrgInfo()" placeholder="www.queenventures.org">
+            </div>
+
+            <div class="form-group">
+                <label>Year Founded</label>
+                <input type="text" id="org-founded" oninput="saveOrgInfo()" placeholder="YYYY">
+            </div>
+
+            <div class="form-group">
+                <label>Annual Operating Budget</label>
+                <input type="text" id="org-budget" oninput="saveOrgInfo()" placeholder="$XXX,XXX">
+            </div>
+        </div>
+    </div>
+
+    <!-- Grant Detail Modal -->
+    <div id="grant-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Grant Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // Grant data
+        const grantsData = [
+            {
+                id: 1,
+                name: "Executive Order: Fostering the Future",
+                category: "Federal",
+                priority: "VERY HIGH",
+                amount: "$25 Million",
+                agency: "U.S. Department of Health and Human Services",
+                website: "https://www.whitehouse.gov/presidential-actions/2025/11/fostering-the-future-for-american-children-and-families/",
+                deadline: "TBD (~May 2026)",
+                description: "Brand new funding (Nov 13, 2025) for foster care transitions focusing on housing, career advancement, and financial literacy.",
+                notes: "Perfect alignment with Mission Forward. Contact HHS now to position as partner."
+            },
+            {
+                id: 2,
+                name: "HUD Foster Youth to Independence (FYI)",
+                category: "Federal",
+                priority: "VERY HIGH",
+                amount: "Housing Vouchers",
+                agency: "U.S. Department of Housing and Urban Development",
+                website: "https://www.hud.gov/program_offices/public_indian_housing/programs/hcv/fyi",
+                deadline: "Rolling (Non-Competitive)",
+                description: "Housing vouchers for youth 18-24 aging out of foster care. Up to 36 months rental assistance.",
+                notes: "Must partner with Public Housing Agencies (PHAs) and Public Child Welfare Agencies (PCWAs)."
+            },
+            {
+                id: 3,
+                name: "Georgia Fostering Success Tax Credit",
+                category: "Georgia State",
+                priority: "VERY HIGH",
+                amount: "Up to $20M/year",
+                agency: "State of Georgia",
+                website: "https://fosteringsuccessact.org/",
+                deadline: "Rolling",
+                description: "Georgia taxpayers redirect state taxes to support foster youth aging out at no net cost.",
+                notes: "Specifically designed for foster youth transitioning to adulthood."
+            },
+            {
+                id: 4,
+                name: "White House AI Education Initiative",
+                category: "Corporate",
+                priority: "VERY HIGH",
+                amount: "$330M+ (Amazon, Google, Microsoft, Salesforce)",
+                agency: "Multiple Tech Companies",
+                website: "https://www.whitehouse.gov/articles/2025/09/major-organizations-commit-to-supporting-ai-education/",
+                deadline: "Ongoing",
+                description: "AI/cloud training grants and cloud credits from major tech companies.",
+                notes: "Perfect for Project Cloud 100 curriculum. Apply for educator grants and cloud credits."
+            },
+            {
+                id: 5,
+                name: "Good Jobs Hawaii",
+                category: "Hawaii State",
+                priority: "VERY HIGH",
+                amount: "FREE Training",
+                agency: "University of Hawaii Community Colleges",
+                website: "https://www.hawaii.edu/news/2025/11/13/good-jobs-hawaii-spring-2026-applications/",
+                deadline: "Spring 2026 - OPEN NOW",
+                description: "Free training classes that can boost annual income by $7,000+.",
+                notes: "Applications OPEN NOW for Spring 2026. Apply immediately!"
+            },
+            {
+                id: 6,
+                name: "VA Supportive Services for Veteran Families (SSVF)",
+                category: "Federal",
+                priority: "VERY HIGH",
+                amount: "Housing + Services",
+                agency: "U.S. Department of Veterans Affairs",
+                website: "https://www.va.gov/homeless/ssvf/",
+                deadline: "Through VA/PHAs",
+                description: "Supportive services to help veteran families obtain and maintain permanent housing.",
+                notes: "Provides housing assistance, case management, financial assistance."
+            },
+            {
+                id: 7,
+                name: "HUD-VASH",
+                category: "Federal",
+                priority: "VERY HIGH",
+                amount: "Housing Vouchers",
+                agency: "HUD + VA",
+                website: "https://www.va.gov/homeless/housing.asp",
+                deadline: "Through VA/PHAs",
+                description: "HUD housing vouchers combined with VA supportive services for homeless veterans.",
+                notes: "Collaborative program for veteran participants."
+            },
+            {
+                id: 8,
+                name: "DOL Homeless Veterans' Reintegration Program (HVRP)",
+                category: "Federal",
+                priority: "VERY HIGH",
+                amount: "Employment Grants",
+                agency: "U.S. Department of Labor",
+                website: "https://www.dol.gov/agencies/vets/programs/hvrp",
+                deadline: "Annual Competitive",
+                description: "ONLY federal grant exclusively for homeless veteran employment.",
+                notes: "Direct support for veteran employment component."
+            },
+            {
+                id: 9,
+                name: "CDFI Program",
+                category: "Real Estate",
+                priority: "VERY HIGH",
+                amount: "$24B+ in loans",
+                agency: "U.S. Department of Treasury",
+                website: "https://www.cdfifund.gov/programs-training/programs/cdfi-program",
+                deadline: "Rolling",
+                description: "Community Development Financial Institutions provide loans for affordable housing.",
+                notes: "Real estate financing for Queen Ventures properties."
+            },
+            {
+                id: 10,
+                name: "Capital Magnet Fund",
+                category: "Real Estate",
+                priority: "VERY HIGH",
+                amount: "Competitive Grants",
+                agency: "U.S. Department of Treasury",
+                website: "https://www.cdfifund.gov/programs-training/programs/cmf",
+                deadline: "Annual NOFO",
+                description: "Grants to CDFIs and nonprofits for affordable housing solutions.",
+                notes: "Grants for affordable housing expansion."
+            },
+            {
+                id: 11,
+                name: "Hilton Foundation - Foster Youth Initiative",
+                category: "Foundation",
+                priority: "VERY HIGH",
+                amount: "Foundation Grants",
+                agency: "Conrad N. Hilton Foundation",
+                website: "https://www.hiltonfoundation.org/work/our-initiatives/foster-youth/",
+                deadline: "Check cycles",
+                description: "Supports transition-age foster youth with education and employment opportunities.",
+                notes: "Perfect alignment with Mission Forward."
+            },
+            {
+                id: 12,
+                name: "Annie E. Casey Foundation",
+                category: "Foundation",
+                priority: "VERY HIGH",
+                amount: "$800M+ portfolio",
+                agency: "Annie E. Casey Foundation",
+                website: "https://www.aecf.org/work/child-welfare",
+                deadline: "Multiple programs",
+                description: "National leader in foster care support. Jim Casey Youth Opportunities Initiative.",
+                notes: "Impact investments and grants available."
+            },
+            {
+                id: 13,
+                name: "HUD Family Unification Program (FUP)",
+                category: "Federal",
+                priority: "HIGH",
+                amount: "Housing Assistance",
+                agency: "U.S. Department of Housing and Urban Development",
+                website: "https://www.huduser.gov/portal/youth_foster_care.html",
+                deadline: "Through PHAs",
+                description: "Only federal program explicitly for youth aging out of foster care.",
+                notes: "Complements FYI program."
+            },
+            {
+                id: 14,
+                name: "VA Grant and Per Diem Program",
+                category: "Federal",
+                priority: "HIGH",
+                amount: "$82.73/day per veteran",
+                agency: "U.S. Department of Veterans Affairs",
+                website: "https://www.va.gov/homeless/gpd.asp",
+                deadline: "Annual",
+                description: "Grants for supportive housing for veterans.",
+                notes: "Transitional housing support."
+            },
+            {
+                id: 15,
+                name: "WIOA Youth Formula Program",
+                category: "Federal",
+                priority: "HIGH",
+                amount: "Workforce Training",
+                agency: "U.S. Department of Labor",
+                website: "https://www.dol.gov/agencies/eta/youth/wioa-formula",
+                deadline: "Through states",
+                description: "Workforce funding for youth 14-24 facing barriers. 75% for out-of-school youth.",
+                notes: "Supports workforce training for both populations."
+            },
+            {
+                id: 16,
+                name: "ACF Children's Bureau Grants",
+                category: "Federal",
+                priority: "HIGH",
+                amount: "Various",
+                agency: "U.S. Department of Health and Human Services",
+                website: "https://acf.gov/cb/grants",
+                deadline: "Various",
+                description: "Discretionary and formula grants for programs serving children and families.",
+                notes: "Wraparound services for foster youth."
+            },
+            {
+                id: 17,
+                name: "ACF Transitional Living Program",
+                category: "Federal",
+                priority: "HIGH",
+                amount: "Housing + Services",
+                agency: "Administration for Children and Families",
+                website: "https://acf.gov/",
+                deadline: "Annual",
+                description: "Long-term supportive housing for youth 16-21 with life skills training.",
+                notes: "Foster youth transitional housing."
+            },
+            {
+                id: 18,
+                name: "New Markets Tax Credit (NMTC)",
+                category: "Real Estate",
+                priority: "HIGH",
+                amount: "39% tax credit",
+                agency: "U.S. Department of Treasury",
+                website: "https://www.cdfifund.gov/programs-training/programs/new-markets-tax-credit",
+                deadline: "Annual",
+                description: "Tax credits to attract private investment to distressed communities.",
+                notes: "Property acquisition/development financing."
+            },
+            {
+                id: 19,
+                name: "DOL Jobs for Veterans State Grants (JVSG)",
+                category: "Federal",
+                priority: "HIGH",
+                amount: "Formula Grants",
+                agency: "U.S. Department of Labor",
+                website: "https://www.dol.gov/agencies/vets/programs/grants/state/jvsg",
+                deadline: "Through states",
+                description: "Federal funding to all 50 states for veteran employment services.",
+                notes: "State-level veteran employment support."
+            },
+            {
+                id: 20,
+                name: "Hawaii Workforce Development Council",
+                category: "Hawaii State",
+                priority: "HIGH",
+                amount: "Various programs",
+                agency: "Hawaii Dept of Labor",
+                website: "https://labor.hawaii.gov/wdc/workforce-development-funding/",
+                deadline: "Various",
+                description: "Family Self-Sufficiency, YouthBuild, OJT (50-90% reimbursement).",
+                notes: "Workforce training for Hawaii participants."
+            },
+            {
+                id: 21,
+                name: "Hawaii Foster Youth ILP",
+                category: "Hawaii State",
+                priority: "HIGH",
+                amount: "Support Services",
+                agency: "It Takes an 'Ohana",
+                website: "https://ittakesanohana.org/",
+                deadline: "Ongoing",
+                description: "Independent Living Program for foster youth in higher education.",
+                notes: "Direct foster youth support in Hawaii."
+            },
+            {
+                id: 22,
+                name: "Hawaii County Affordable Housing Program",
+                category: "Hawaii State",
+                priority: "HIGH",
+                amount: "Various",
+                agency: "Hawaii County Office of Housing",
+                website: "https://www.hawaiicounty.gov/departments/office-of-housing/grants-funding",
+                deadline: "Various",
+                description: "AHP, Homelessness Fund, Homeowners Assistance, Residential Repair.",
+                notes: "Housing development and assistance."
+            },
+            {
+                id: 23,
+                name: "Georgia Investments in Housing Grant",
+                category: "Georgia State",
+                priority: "HIGH",
+                amount: "$10K - $100K",
+                agency: "Georgia Office of Planning and Budget",
+                website: "https://opb.georgia.gov/georgia-investments-housing-grant",
+                deadline: "Check cycles",
+                description: "Supports 501(c)(3) nonprofits providing affordable housing.",
+                notes: "Direct affordable housing nonprofit funding."
+            },
+            {
+                id: 24,
+                name: "Georgia DCA Affordable Housing",
+                category: "Georgia State",
+                priority: "HIGH",
+                amount: "Multiple programs",
+                agency: "Georgia Department of Community Affairs",
+                website: "https://dca.georgia.gov/affordable-housing",
+                deadline: "eCivis portal",
+                description: "CDBG, ESG, coordinated entry, housing development funding.",
+                notes: "Multiple program opportunities."
+            },
+            {
+                id: 25,
+                name: "Georgia Dream Loan Program",
+                category: "Georgia State",
+                priority: "HIGH",
+                amount: "Down Payment Assistance",
+                agency: "Georgia DCA",
+                website: "https://dca.georgia.gov/affordable-housing/home-ownership/georgia-dream-mortgage-products/georgia-dream",
+                deadline: "Ongoing",
+                description: "Assistance for first-time homebuyers with down payment options.",
+                notes: "Supports participants' homeownership path."
+            },
+            {
+                id: 26,
+                name: "GA VECTR",
+                category: "Georgia State",
+                priority: "HIGH",
+                amount: "FREE Training",
+                agency: "Georgia Veterans Education Career Transition Resource",
+                website: "https://gavectr.org/",
+                deadline: "Ongoing",
+                description: "Accelerated training in high-demand careers at little/no cost for GA residents.",
+                notes: "Free career training for veteran participants."
+            },
+            {
+                id: 27,
+                name: "Georgia Dept of Veterans Service",
+                category: "Georgia State",
+                priority: "HIGH",
+                amount: "Various services",
+                agency: "Georgia DVS",
+                website: "https://veterans.georgia.gov/",
+                deadline: "Ongoing",
+                description: "Benefits assistance, housing support, job training, OJT programs.",
+                notes: "Comprehensive veteran support. Call 404-656-5933."
+            },
+            {
+                id: 28,
+                name: "Georgia WIOA (Veterans Priority)",
+                category: "Georgia State",
+                priority: "HIGH",
+                amount: "Workforce funding",
+                agency: "Technical College System of Georgia",
+                website: "https://www.tcsg.edu/worksource/",
+                deadline: "Through system",
+                description: "WIOA funding with priority of service for veterans.",
+                notes: "Workforce training with veteran priority."
+            },
+            {
+                id: 29,
+                name: "Fulton County CDBG",
+                category: "Local/County",
+                priority: "HIGH",
+                amount: "CDBG, ESG, HOME",
+                agency: "Fulton County Community Development",
+                website: "https://www.fultoncountyga.gov/",
+                deadline: "Annual cycles",
+                description: "Multiple HUD-funded programs including tenant-based rental assistance.",
+                notes: "Multiple funding streams for Forest Park properties."
+            },
+            {
+                id: 30,
+                name: "Fulton County Homeownership Program",
+                category: "Local/County",
+                priority: "HIGH",
+                amount: "Mortgage financing",
+                agency: "Fulton County",
+                website: "https://www.fultoncountyga.gov/",
+                deadline: "Ongoing",
+                description: "Affordable mortgage financing for first-time homebuyers.",
+                notes: "Homeownership transition for graduates."
+            },
+            {
+                id: 31,
+                name: "Clayton County CDBG",
+                category: "Local/County",
+                priority: "HIGH",
+                amount: "Block grants",
+                agency: "Clayton County Grants Administration",
+                website: "https://hud.claytoncountyga.gov/",
+                deadline: "Annual",
+                description: "Housing, economic opportunities, foreclosure mitigation, poverty reduction.",
+                notes: "Multiple alignment points with Mission Forward."
+            },
+            {
+                id: 32,
+                name: "Clayton County Community Services Block Grant",
+                category: "Local/County",
+                priority: "HIGH",
+                amount: "Federal funds",
+                agency: "Clayton County CSA",
+                website: "https://claytoncountycsa.org/",
+                deadline: "Annual",
+                description: "Community needs including housing and economic development.",
+                notes: "Community support services."
+            },
+            {
+                id: 33,
+                name: "Nonprofit Finance Fund (NFF)",
+                category: "Real Estate",
+                priority: "HIGH",
+                amount: "Loans",
+                agency: "Nonprofit Finance Fund",
+                website: "https://nff.org/our-work/financing/",
+                deadline: "Rolling",
+                description: "Real estate acquisition, equipment, debt refinancing, short/long-term loans.",
+                notes: "Specialized nonprofit real estate lending."
+            },
+            {
+                id: 34,
+                name: "Enterprise Community Loan Fund",
+                category: "Real Estate",
+                priority: "HIGH",
+                amount: "CDFI loans",
+                agency: "Enterprise Community Partners",
+                website: "https://www.enterprisecommunity.org/",
+                deadline: "Rolling",
+                description: "Capital for affordable housing, health, food, education, community facilities.",
+                notes: "Affordable housing financing."
+            },
+            {
+                id: 35,
+                name: "Community Preservation Corporation",
+                category: "Real Estate",
+                priority: "HIGH",
+                amount: "Loans",
+                agency: "CPC",
+                website: "https://communityp.com/",
+                deadline: "Rolling",
+                description: "National nonprofit lender for sustainable, affordable, workforce housing.",
+                notes: "Specialized affordable housing lender."
+            },
+            {
+                id: 36,
+                name: "CSH (Community Solutions for Health)",
+                category: "Real Estate",
+                priority: "HIGH",
+                amount: "CDFI loans + TA",
+                agency: "CSH",
+                website: "https://www.csh.org/",
+                deadline: "Rolling",
+                description: "Reinvests capital for supportive housing. Pairs lending with technical assistance.",
+                notes: "Supportive housing focus."
+            },
+            {
+                id: 37,
+                name: "Social Impact Bonds",
+                category: "Real Estate",
+                priority: "HIGH",
+                amount: "Performance-based",
+                agency: "Various",
+                website: "https://socialfinance.org/social-impact-bonds/",
+                deadline: "Various",
+                description: "Public-private partnerships funding social services through performance contracts.",
+                notes: "Performance-based funding for housing outcomes."
+            },
+            {
+                id: 38,
+                name: "Casey Family Programs",
+                category: "Foundation",
+                priority: "HIGH",
+                amount: "Grants",
+                agency: "Casey Family Programs",
+                website: "https://www.casey.org/",
+                deadline: "Check cycles",
+                description: "Provide and improve—and prevent need for—foster care.",
+                notes: "Foster care system improvement."
+            },
+            {
+                id: 39,
+                name: "Warrior Rising",
+                category: "Foundation",
+                priority: "HIGH",
+                amount: "Startup grants",
+                agency: "Warrior Rising",
+                website: "https://www.warriorrising.org/",
+                deadline: "Ongoing",
+                description: "Empowers veterans to build businesses through training and startup grants.",
+                notes: "Veteran entrepreneurship (aligns with business track)."
+            },
+            {
+                id: 40,
+                name: "Infinite Hero Foundation",
+                category: "Foundation",
+                priority: "HIGH",
+                amount: "$5.7M+ awarded",
+                agency: "Infinite Hero Foundation",
+                website: "https://www.infinitehero.org/grants/",
+                deadline: "Check cycles",
+                description: "Awarded to 51 military service organizations for mental health and wellness.",
+                notes: "Veteran service organization grants."
+            },
+            {
+                id: 41,
+                name: "MacArthur Foundation Impact Investments",
+                category: "Foundation",
+                priority: "HIGH",
+                amount: "$800M+ portfolio",
+                agency: "MacArthur Foundation",
+                website: "https://www.macfound.org/",
+                deadline: "Ongoing",
+                description: "Impact investments to nonprofits, social enterprises, and funds.",
+                notes: "Impact investment for social enterprises."
+            },
+            {
+                id: 42,
+                name: "Cisco Global Impact Cash Grants",
+                category: "Corporate",
+                priority: "HIGH",
+                amount: "Cash grants",
+                agency: "Cisco",
+                website: "https://www.cisco.com/",
+                deadline: "Check cycles",
+                description: "Nonprofits addressing education access and economic empowerment.",
+                notes: "Education and economic empowerment focus."
+            },
+            {
+                id: 43,
+                name: "Best Buy Foundation",
+                category: "Corporate",
+                priority: "HIGH",
+                amount: "Grants",
+                agency: "Best Buy",
+                website: "https://www.bestbuyfoundation.org/",
+                deadline: "Check cycles",
+                description: "Tech access, career training, Teen Tech Centers, grantmaking.",
+                notes: "Tech training and access."
+            },
+            {
+                id: 44,
+                name: "Deloitte Foundation Local Impact Grants",
+                category: "Corporate",
+                priority: "HIGH",
+                amount: "Education grants",
+                agency: "Deloitte",
+                website: "https://www.deloitte.com/",
+                deadline: "Check cycles",
+                description: "Innovative educational programs for skills/credentials in high-demand fields.",
+                notes: "Skills training and credentials."
+            },
+            {
+                id: 45,
+                name: "Hawaii Community Foundation",
+                category: "Hawaii State",
+                priority: "MEDIUM",
+                amount: "Up to 15 grants",
+                agency: "Hawaii Community Foundation",
+                website: "https://www.hawaiicommunityfoundation.org/",
+                deadline: "Check cycles",
+                description: "Organizations with $500K+ operating budget can apply.",
+                notes: "General nonprofit support."
+            },
+            {
+                id: 46,
+                name: "Office of Hawaiian Affairs Grants",
+                category: "Hawaii State",
+                priority: "MEDIUM",
+                amount: "Grants",
+                agency: "OHA",
+                website: "https://www.oha.org/economic-self-sufficiency/grants/",
+                deadline: "Check cycles",
+                description: "Hawaii-based nonprofits benefiting Native Hawaiians.",
+                notes: "If program serves Native Hawaiian participants."
+            },
+            {
+                id: 47,
+                name: "Atlanta Housing Authority",
+                category: "Local/County",
+                priority: "MEDIUM",
+                amount: "Housing programs",
+                agency: "Atlanta Housing",
+                website: "https://www.atlantahousing.org/",
+                deadline: "Ongoing",
+                description: "Affordable housing for low-income families for 80+ years.",
+                notes: "Partnership for housing vouchers."
+            },
+            {
+                id: 48,
+                name: "SeaChange Capital Partners",
+                category: "Real Estate",
+                priority: "MEDIUM",
+                amount: "Grants + loans",
+                agency: "SeaChange",
+                website: "https://seachangecap.org/",
+                deadline: "Rolling",
+                description: "Grants for mergers, loans for real estate/working capital, analysis/advice.",
+                notes: "Nonprofit real estate financing."
+            },
+            {
+                id: 49,
+                name: "Clearinghouse CDFI",
+                category: "Real Estate",
+                priority: "MEDIUM",
+                amount: "Loans",
+                agency: "Clearinghouse CDFI",
+                website: "https://www.clearinghousecdfi.com/",
+                deadline: "Rolling",
+                description: "Mission-driven lender and B Corp addressing unmet credit needs.",
+                notes: "Community development lending."
+            },
+            {
+                id: 50,
+                name: "Freddie Mac Impact Bonds",
+                category: "Real Estate",
+                priority: "MEDIUM",
+                amount: "Investment capital",
+                agency: "Freddie Mac",
+                website: "https://mf.freddiemac.com/investors/impact-bonds",
+                deadline: "Ongoing",
+                description: "Impact bonds for housing challenges and ESG goals.",
+                notes: "Investment capital for housing."
+            },
+            {
+                id: 51,
+                name: "Elizabeth Dole Foundation Hope Fund",
+                category: "Foundation",
+                priority: "MEDIUM",
+                amount: "Emergency assistance",
+                agency: "Elizabeth Dole Foundation",
+                website: "https://www.elizabethdolefoundation.org/",
+                deadline: "Ongoing",
+                description: "Aid for military/veteran caregivers and families for critical needs.",
+                notes: "Veteran family support."
+            },
+            {
+                id: 52,
+                name: "USDA Rural Development Programs",
+                category: "Federal",
+                priority: "MEDIUM",
+                amount: "Loans/grants",
+                agency: "USDA",
+                website: "https://www.rd.usda.gov/",
+                deadline: "Various",
+                description: "Self-help housing grants, Section 504 repair ($40K loans, $10K grants).",
+                notes: "If expanding to rural areas or property rehab."
+            }
+        ];
+
+        // Initialize app
+        let grantStatuses = {};
+        let grantDeadlines = {};
+        let grantNotes = {};
+
+        function init() {
+            loadData();
+            renderGrantsTable();
+            updateStats();
+            renderPriorityGrants();
+            loadContent();
+            loadOrgInfo();
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('grantStatuses');
+            if (saved) grantStatuses = JSON.parse(saved);
+            
+            const savedDeadlines = localStorage.getItem('grantDeadlines');
+            if (savedDeadlines) grantDeadlines = JSON.parse(savedDeadlines);
+            
+            const savedNotes = localStorage.getItem('grantNotes');
+            if (savedNotes) grantNotes = JSON.parse(savedNotes);
+        }
+
+        function saveData() {
+            localStorage.setItem('grantStatuses', JSON.stringify(grantStatuses));
+            localStorage.setItem('grantDeadlines', JSON.stringify(grantDeadlines));
+            localStorage.setItem('grantNotes', JSON.stringify(grantNotes));
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function getPriorityClass(priority) {
+            if (priority === 'VERY HIGH') return 'priority-very-high';
+            if (priority === 'HIGH') return 'priority-high';
+            return 'priority-medium';
+        }
+
+        function getStatusClass(status) {
+            if (!status || status === 'Not Started') return 'status-not-started';
+            if (status === 'In Progress') return 'status-in-progress';
+            if (status === 'Submitted') return 'status-submitted';
+            if (status === 'Awarded') return 'status-awarded';
+            if (status === 'Rejected') return 'status-rejected';
+            return 'status-not-started';
+        }
+
+        function renderGrantsTable() {
+            const tbody = document.getElementById('grants-tbody');
+            tbody.innerHTML = '';
+            
+            grantsData.forEach(grant => {
+                const status = grantStatuses[grant.id] || 'Not Started';
+                const deadline = grantDeadlines[grant.id] || grant.deadline;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${grant.name}</strong></td>
+                    <td>${grant.category}</td>
+                    <td><span class="priority-badge ${getPriorityClass(grant.priority)}">${grant.priority}</span></td>
+                    <td>
+                        <select onchange="updateStatus(${grant.id}, this.value)" class="status-select">
+                            <option value="Not Started" ${status === 'Not Started' ? 'selected' : ''}>Not Started</option>
+                            <option value="In Progress" ${status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="Submitted" ${status === 'Submitted' ? 'selected' : ''}>Submitted</option>
+                            <option value="Awarded" ${status === 'Awarded' ? 'selected' : ''}>Awarded</option>
+                            <option value="Rejected" ${status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                        </select>
+                    </td>
+                    <td>${deadline}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-small" onclick="viewGrant(${grant.id})">View</button>
+                            <a href="${grant.website}" target="_blank" class="btn btn-secondary btn-small">Portal</a>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStatus(grantId, status) {
+            grantStatuses[grantId] = status;
+            saveData();
+            updateStats();
+            renderPriorityGrants();
+        }
+
+        function updateStats() {
+            const stats = {
+                total: grantsData.length,
+                notStarted: 0,
+                inProgress: 0,
+                submitted: 0
+            };
+            
+            grantsData.forEach(grant => {
+                const status = grantStatuses[grant.id] || 'Not Started';
+                if (status === 'Not Started') stats.notStarted++;
+                else if (status === 'In Progress') stats.inProgress++;
+                else if (status === 'Submitted') stats.submitted++;
+            });
+            
+            document.getElementById('stat-total').textContent = stats.total;
+            document.getElementById('stat-not-started').textContent = stats.notStarted;
+            document.getElementById('stat-in-progress').textContent = stats.inProgress;
+            document.getElementById('stat-submitted').textContent = stats.submitted;
+        }
+
+        function renderPriorityGrants() {
+            const container = document.getElementById('priority-grants');
+            const topGrants = grantsData.filter(g => g.priority === 'VERY HIGH').slice(0, 10);
+            
+            let html = '<table class="grants-table"><thead><tr><th>Grant Name</th><th>Amount</th><th>Status</th><th>Deadline</th><th>Actions</th></tr></thead><tbody>';
+            
+            topGrants.forEach(grant => {
+                const status = grantStatuses[grant.id] || 'Not Started';
+                html += `
+                    <tr>
+                        <td><strong>${grant.name}</strong></td>
+                        <td>${grant.amount}</td>
+                        <td><span class="status-badge ${getStatusClass(status)}">${status}</span></td>
+                        <td>${grantDeadlines[grant.id] || grant.deadline}</td>
+                        <td>
+                            <button class="btn btn-primary btn-small" onclick="viewGrant(${grant.id})">View Details</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function viewGrant(grantId) {
+            const grant = grantsData.find(g => g.id === grantId);
+            const status = grantStatuses[grantId] || 'Not Started';
+            const notes = grantNotes[grantId] || '';
+            
+            document.getElementById('modal-title').textContent = grant.name;
+            document.getElementById('modal-body').innerHTML = `
+                <div class="form-group">
+                    <label><strong>Category:</strong></label>
+                    <p>${grant.category}</p>
+                </div>
+                <div class="form-group">
+                    <label><strong>Priority:</strong></label>
+                    <p><span class="priority-badge ${getPriorityClass(grant.priority)}">${grant.priority}</span></p>
+                </div>
+                <div class="form-group">
+                    <label><strong>Amount:</strong></label>
+                    <p>${grant.amount}</p>
+                </div>
+                <div class="form-group">
+                    <label><strong>Agency:</strong></label>
+                    <p>${grant.agency}</p>
+                </div>
+                <div class="form-group">
+                    <label><strong>Website:</strong></label>
+                    <p><a href="${grant.website}" target="_blank" class="link-btn">${grant.website}</a></p>
+                </div>
+                <div class="form-group">
+                    <label><strong>Description:</strong></label>
+                    <p>${grant.description}</p>
+                </div>
+                <div class="form-group">
+                    <label><strong>Key Notes:</strong></label>
+                    <p>${grant.notes}</p>
+                </div>
+                <div class="form-group">
+                    <label>Application Status:</label>
+                    <select id="modal-status" onchange="updateStatus(${grantId}, this.value)">
+                        <option value="Not Started" ${status === 'Not Started' ? 'selected' : ''}>Not Started</option>
+                        <option value="In Progress" ${status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                        <option value="Submitted" ${status === 'Submitted' ? 'selected' : ''}>Submitted</option>
+                        <option value="Awarded" ${status === 'Awarded' ? 'selected' : ''}>Awarded</option>
+                        <option value="Rejected" ${status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Custom Deadline:</label>
+                    <input type="date" id="modal-deadline" value="${grantDeadlines[grantId] || ''}" onchange="updateDeadline(${grantId}, this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Your Notes:</label>
+                    <textarea id="modal-notes" onchange="updateNotes(${grantId}, this.value)">${notes}</textarea>
+                </div>
+                <button class="btn btn-primary" onclick="window.open('${grant.website}', '_blank')">Open Application Portal</button>
+            `;
+            
+            document.getElementById('grant-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('grant-modal').classList.remove('active');
+            renderGrantsTable();
+        }
+
+        function updateDeadline(grantId, deadline) {
+            grantDeadlines[grantId] = deadline;
+            saveData();
+        }
+
+        function updateNotes(grantId, notes) {
+            grantNotes[grantId] = notes;
+            saveData();
+        }
+
+        function filterGrants() {
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const category = document.getElementById('category-filter').value;
+            const status = document.getElementById('status-filter').value;
+            const priority = document.getElementById('priority-filter').value;
+            
+            const rows = document.querySelectorAll('#grants-tbody tr');
+            
+            rows.forEach((row, index) => {
+                const grant = grantsData[index];
+                const grantStatus = grantStatuses[grant.id] || 'Not Started';
+                
+                let show = true;
+                
+                if (search && !grant.name.toLowerCase().includes(search) && 
+                    !grant.description.toLowerCase().includes(search) &&
+                    !grant.agency.toLowerCase().includes(search)) {
+                    show = false;
+                }
+                
+                if (category && grant.category !== category) {
+                    show = false;
+                }
+                
+                if (status && grantStatus !== status) {
+                    show = false;
+                }
+                
+                if (priority && grant.priority !== priority) {
+                    show = false;
+                }
+                
+                row.style.display = show ? '' : 'none';
+            });
+        }
+
+        function exportToCSV() {
+            let csv = 'Grant Name,Category,Priority,Amount,Agency,Website,Deadline,Status,Notes\n';
+            
+            grantsData.forEach(grant => {
+                const status = grantStatuses[grant.id] || 'Not Started';
+                const deadline = grantDeadlines[grant.id] || grant.deadline;
+                const notes = (grantNotes[grant.id] || '').replace(/"/g, '""');
+                
+                csv += `"${grant.name}","${grant.category}","${grant.priority}","${grant.amount}","${grant.agency}","${grant.website}","${deadline}","${status}","${notes}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'queen-ventures-grants.csv';
+            a.click();
+        }
+
+        function printTable() {
+            window.print();
+        }
+
+        function saveContent(type) {
+            const content = document.getElementById(`content-${type}`).value;
+            localStorage.setItem(`content-${type}`, content);
+            document.getElementById(`count-${type}`).textContent = `${content.length} characters`;
+        }
+
+        function loadContent() {
+            ['mission', 'program', 'population', 'outcomes', 'budget'].forEach(type => {
+                const saved = localStorage.getItem(`content-${type}`);
+                if (saved) {
+                    document.getElementById(`content-${type}`).value = saved;
+                    document.getElementById(`count-${type}`).textContent = `${saved.length} characters`;
+                }
+            });
+        }
+
+        function saveOrgInfo() {
+            const fields = ['name', 'ein', 'address', 'city', 'director', 'email', 'phone', 'website', 'founded', 'budget'];
+            fields.forEach(field => {
+                const value = document.getElementById(`org-${field}`).value;
+                localStorage.setItem(`org-${field}`, value);
+            });
+        }
+
+        function loadOrgInfo() {
+            const fields = ['name', 'ein', 'address', 'city', 'director', 'email', 'phone', 'website', 'founded', 'budget'];
+            fields.forEach(field => {
+                const saved = localStorage.getItem(`org-${field}`);
+                if (saved) {
+                    document.getElementById(`org-${field}`).value = saved;
+                }
+            });
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
